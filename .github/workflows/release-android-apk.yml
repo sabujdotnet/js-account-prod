@@ -35,7 +35,7 @@ jobs:
 
       - name: Build APK with EAS
         env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_TOKEN: ${{ ztu7rRjg0Wlr3Bj2CnB1TPPIlAquK7YfRQJDt5Pi }}
         run: |
           npx --yes eas-cli@latest build \
             --platform android \
