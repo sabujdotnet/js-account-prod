@@ -1,0 +1,84 @@
+name: Release Android APK
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: "J& S builder's_account"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: "J& S builder's_account/package-lock.json"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build APK with EAS
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          npx --yes eas-cli@latest build \
+            --platform android \
+            --profile preview \
+            --non-interactive \
+            --wait \
+            --json > eas-build.json
+
+          node <<'NODE'
+          const fs = require("node:fs");
+          const result = JSON.parse(fs.readFileSync("eas-build.json", "utf8"));
+          const builds = Array.isArray(result) ? result : (result.builds ?? [result]);
+          const build = builds.findLast((candidate) => candidate.status === "FINISHED") ?? builds.at(-1);
+          const url = build?.artifacts?.buildUrl;
+
+          if (typeof url !== "string" || !url.startsWith("https://")) {
+            throw new Error("EAS completed without returning an APK download URL.");
+          }
+
+          fs.writeFileSync("apk-url.txt", url);
+          NODE
+
+          curl --fail --location --retry 3 \
+            --output BuildLedger.apk \
+            "$(node -p 'require("node:fs").readFileSync("apk-url.txt", "utf8").trim()')"
+
+      - name: Upload APK as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BuildLedger-${{ github.ref_name }}
+          path: "J& S builder's_account/BuildLedger.apk"
+          if-no-files-found: error
+
+      - name: Publish APK to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        working-directory: "J& S builder's_account"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" \
+              --title "BuildLedger $GITHUB_REF_NAME" \
+              --generate-notes
+          fi
+
+          gh release upload "$GITHUB_REF_NAME" BuildLedger.apk --clobber
