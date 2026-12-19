@@ -28,7 +28,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: "some/package-lock.json"
+          cache-dependency-path: "BuildLedger/package-lock.json"
 
       - name: Install dependencies
         run: npm ci
@@ -66,7 +66,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: BuildLedger-${{ github.ref_name }}
-          path: "some/BuildLedger.apk"
+          path: "BuildLedger/BuildLedger.apk"
           if-no-files-found: error
 
       - name: Publish APK to GitHub Release
