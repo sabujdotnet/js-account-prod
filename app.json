@@ -42,11 +42,6 @@
       ],
       "expo-web-browser"
     ],
-    "extra": {
-      "eas": {
-        "projectId": "a7f98ea2-daca-466c-9d67-ee4d67b1da10"
-      }
-    },
     "owner": "hossain_sabuj"
   }
 }
