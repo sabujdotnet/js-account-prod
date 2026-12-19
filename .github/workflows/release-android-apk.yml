@@ -3,7 +3,7 @@ name: Release Android APK
 on:
   push:
     tags:
-      - "v*"
+      - "v1.1*"
   workflow_dispatch:
 
 permissions:
