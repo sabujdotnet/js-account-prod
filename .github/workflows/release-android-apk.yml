@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: "J& S builder's_account"
+        working-directory: ""
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
@@ -28,7 +28,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: "J& S builder's_account/package-lock.json"
+          cache-dependency-path: "some/package-lock.json"
 
       - name: Install dependencies
         run: npm ci
@@ -66,12 +66,12 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: BuildLedger-${{ github.ref_name }}
-          path: "J& S builder's_account/BuildLedger.apk"
+          path: "some/BuildLedger.apk"
           if-no-files-found: error
 
       - name: Publish APK to GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
-        working-directory: "J& S builder's_account"
+        working-directory: ""
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
